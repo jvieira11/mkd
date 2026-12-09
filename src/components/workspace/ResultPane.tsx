@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Check, Copy, Download, Loader2, SlidersHorizontal } from "lucide-react";
+import { Check, ChevronsUpDown, Copy, Download, Loader2, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import type { ConversionItem } from "@/hooks/use-conversions";
 import { Button } from "@/components/ui/button";
@@ -17,16 +17,64 @@ interface ResultPaneProps {
   onRemove: (id: string) => void;
   /** Abre as opções em gaveta (quando não há coluna de opções). */
   onOpenOptions: () => void;
+  /** Abre a lista de arquivos em gaveta (telas sem a coluna de arquivos). */
+  onOpenFiles: () => void;
 }
 
 /** Área central: barra de ferramentas, avisos, editor ou leitura e barra de status. */
-export function ResultPane({ item, fileCount, onRetry, onRemove, onOpenOptions }: ResultPaneProps) {
+export function ResultPane({
+  item,
+  fileCount,
+  onRetry,
+  onRemove,
+  onOpenOptions,
+  onOpenFiles,
+}: ResultPaneProps) {
   const [tab, setTab] = useState("markdown");
   const result = item?.status === "done" ? item.result : undefined;
   const stats = useMemo(() => (result ? textStats(result.markdown) : null), [result]);
 
   return (
     <Tabs value={tab} onValueChange={setTab} className="flex min-h-0 flex-1 flex-col">
+      <div className="shrink-0 border-b lg:hidden">
+        <div className="flex items-center gap-1 px-2 py-1.5">
+          <button
+            type="button"
+            onClick={onOpenFiles}
+            className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-2 text-left hover:bg-accent"
+          >
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-medium">
+                {item?.file.name ?? "Nenhum arquivo selecionado"}
+              </span>
+              <span className="tabular block truncate text-xs text-muted-foreground">
+                {item?.converter?.label} · {fileCount} {fileCount === 1 ? "arquivo" : "arquivos"} ·
+                trocar
+              </span>
+            </span>
+            <ChevronsUpDown aria-hidden className="h-4 w-4 shrink-0 text-muted-foreground" />
+          </button>
+          <Button variant="ghost" size="icon" aria-label="Abrir opções" onClick={onOpenOptions}>
+            <SlidersHorizontal />
+          </Button>
+        </div>
+        <div className="px-3 pb-2">
+          <TabsList aria-label="Modo de visualização" className="w-full">
+            <TabsTrigger value="markdown" className="flex-1">
+              Markdown
+            </TabsTrigger>
+            <TabsTrigger value="leitura" className="flex-1">
+              Visualizar
+            </TabsTrigger>
+          </TabsList>
+        </div>
+        {stats && (
+          <p className="tabular border-t px-4 py-1.5 text-xs text-muted-foreground">
+            {nf.format(stats.lines)} linhas · {nf.format(stats.words)} palavras
+          </p>
+        )}
+      </div>
+
       <div className="flex shrink-0 items-center gap-4 px-4 py-3 max-lg:hidden">
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-sm font-medium" title={item?.file.name}>
@@ -84,6 +132,12 @@ export function ResultPane({ item, fileCount, onRetry, onRemove, onOpenOptions }
         <WorkingState item={item} />
       )}
 
+      {item && result && (
+        <div className="flex shrink-0 gap-2 border-t bg-card p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+          <ResultActions item={item} markdown={result.markdown} stretch />
+        </div>
+      )}
+
       <div className="tabular flex h-8 shrink-0 items-center justify-between gap-4 border-t bg-card px-4 text-xs text-muted-foreground max-lg:hidden">
         <span className="truncate">
           {fileCount} {fileCount === 1 ? "arquivo" : "arquivos"}
@@ -97,7 +151,16 @@ export function ResultPane({ item, fileCount, onRetry, onRemove, onOpenOptions }
 }
 
 /** Copiar (secundária) e baixar (primária). */
-export function ResultActions({ item, markdown }: { item: ConversionItem; markdown: string }) {
+export function ResultActions({
+  item,
+  markdown,
+  stretch = false,
+}: {
+  item: ConversionItem;
+  markdown: string;
+  /** Botões largos para a barra da base no celular. */
+  stretch?: boolean;
+}) {
   const [copied, setCopied] = useState(false);
   const hasAssets = (item.result?.assets.length ?? 0) > 0;
 
@@ -123,11 +186,11 @@ export function ResultActions({ item, markdown }: { item: ConversionItem; markdo
 
   return (
     <>
-      <Button variant="secondary" onClick={copy}>
+      <Button variant="secondary" onClick={copy} className={stretch ? "flex-1" : ""}>
         {copied ? <Check /> : <Copy />}
         {copied ? "Copiado" : "Copiar"}
       </Button>
-      <Button onClick={() => void download()}>
+      <Button onClick={() => void download()} className={stretch ? "flex-[1.4]" : ""}>
         <Download />
         {hasAssets ? "Baixar .zip" : "Baixar .md"}
       </Button>

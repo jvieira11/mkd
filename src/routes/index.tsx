@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { registry } from "@/converters";
 import { useConversions, type ConversionItem } from "@/hooks/use-conversions";
 import { useGlobalFileInput, type FileSource } from "@/hooks/use-global-file-input";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { useTheme } from "@/hooks/use-theme";
 import { AppHeader } from "@/components/app/AppHeader";
 import { Landing } from "@/components/home/Landing";
@@ -117,6 +118,9 @@ function Index() {
     }
   }, [items, retry]);
 
+  // Abaixo de 1024 px há uma barra de ações na base: as notificações ficam acima dela.
+  const compact = useMediaQuery("(max-width: 1023px)");
+  const toastOffset = items.length > 0 && compact ? { bottom: 84, left: 16, right: 16 } : 16;
   const finished = items.filter((i) => i.status !== "pending" && i.status !== "converting").length;
 
   return (
@@ -168,7 +172,12 @@ function Index() {
           />
         )}
 
-        <Toaster theme={theme} position="bottom-right" offset={16} mobileOffset={16} />
+        <Toaster
+          theme={theme}
+          position="bottom-right"
+          offset={toastOffset}
+          mobileOffset={toastOffset}
+        />
       </div>
     </TooltipProvider>
   );

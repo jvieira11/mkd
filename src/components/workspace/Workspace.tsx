@@ -4,6 +4,7 @@ import type { ConverterOptionValues } from "@/converters/types";
 import type { ConversionItem } from "@/hooks/use-conversions";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { OptionsPanel } from "@/components/converter/OptionsPanel";
+import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { downloadAll } from "@/lib/download";
 import { FilePanel } from "./FilePanel";
@@ -32,6 +33,7 @@ export function Workspace(props: WorkspaceProps) {
   const current = items.find((i) => i.id === currentId) ?? items[0];
   const [checkedRaw, setChecked] = useState<ReadonlySet<string>>(new Set());
   const [optionsOpen, setOptionsOpen] = useState(false);
+  const [filesOpen, setFilesOpen] = useState(false);
   const narrow = useMediaQuery("(max-width: 767px)");
 
   // Seleção só vale para arquivos que ainda estão na lista.
@@ -82,8 +84,8 @@ export function Workspace(props: WorkspaceProps) {
   );
 
   return (
-    <main className="mx-auto grid w-full max-w-[1680px] flex-1 grid-cols-1 lg:flex-none lg:h-[calc(100dvh_-_3.5rem_-_1px)] lg:overflow-hidden lg:grid-rows-[minmax(0,1fr)] lg:grid-cols-[288px_minmax(0,1fr)] xl:grid-cols-[288px_minmax(0,1fr)_312px] lg:border-x">
-      <aside className="flex min-h-0 flex-col border-b bg-background lg:border-b-0 lg:border-r">
+    <main className="mx-auto flex h-[calc(100dvh_-_3.5rem_-_1px)] w-full max-w-[1680px] flex-none flex-col overflow-hidden lg:grid lg:grid-cols-[288px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:border-x xl:grid-cols-[288px_minmax(0,1fr)_312px]">
+      <aside className="hidden min-h-0 flex-col bg-background lg:flex lg:border-r">
         <FilePanel
           items={items}
           currentId={current?.id}
@@ -110,13 +112,14 @@ export function Workspace(props: WorkspaceProps) {
         />
       </aside>
 
-      <section className="flex min-h-[70dvh] min-w-0 flex-col bg-card lg:min-h-0">
+      <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-card">
         <ResultPane
           item={current}
           fileCount={items.length}
           onRetry={props.onRetry}
           onRemove={props.onRemove}
           onOpenOptions={() => setOptionsOpen(true)}
+          onOpenFiles={() => setFilesOpen(true)}
         />
       </section>
 
@@ -129,6 +132,53 @@ export function Workspace(props: WorkspaceProps) {
         </p>
         <div className="min-h-0 flex-1 overflow-y-auto border-t px-4 py-5">{options}</div>
       </aside>
+
+      <Sheet open={filesOpen} onOpenChange={setFilesOpen}>
+        <SheetContent
+          side={narrow ? "bottom" : "left"}
+          className={narrow ? "h-[88dvh]" : "w-[360px] max-w-[92vw] border-r"}
+        >
+          <div className="flex shrink-0 items-center justify-between border-b py-2 pl-4 pr-14">
+            <div>
+              <SheetTitle>Arquivos ({items.length})</SheetTitle>
+              <SheetDescription className="sr-only">
+                Escolha o arquivo a exibir, selecione vários ou adicione outros.
+              </SheetDescription>
+            </div>
+            <Button variant="ghost" size="sm" onClick={props.onClear}>
+              Limpar
+            </Button>
+          </div>
+          <FilePanel
+            hideHeader
+            items={items}
+            currentId={current?.id}
+            checked={checked}
+            accept={props.accept}
+            dragging={props.dragging}
+            onOpen={(id) => {
+              props.onOpen(id);
+              setFilesOpen(false);
+            }}
+            onToggle={toggle}
+            onToggleAll={toggleAll}
+            onRemove={props.onRemove}
+            onRemoveChecked={() => {
+              props.onRemoveMany([...checked]);
+              setChecked(new Set());
+            }}
+            onDownloadChecked={() =>
+              void zip(
+                items.filter((i) => checked.has(i.id)),
+                "Selecionados",
+              )
+            }
+            onDownloadAll={() => void zip(items, "Todos")}
+            onClear={props.onClear}
+            onFiles={props.onFiles}
+          />
+        </SheetContent>
+      </Sheet>
 
       <Sheet open={optionsOpen} onOpenChange={setOptionsOpen}>
         <SheetContent

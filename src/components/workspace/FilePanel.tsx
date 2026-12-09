@@ -24,6 +24,8 @@ interface FilePanelProps {
   onDownloadAll: () => void;
   onClear: () => void;
   onFiles: (files: File[]) => void;
+  /** Na gaveta, título e "Limpar" ficam no cabeçalho da própria gaveta. */
+  hideHeader?: boolean;
 }
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -54,7 +56,12 @@ export function FilePanel(props: FilePanelProps) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex h-12 shrink-0 items-center justify-between px-4">
+      <div
+        className={cn(
+          "h-12 shrink-0 items-center justify-between px-4",
+          props.hideHeader ? "hidden" : "flex",
+        )}
+      >
         <h2 className="flex items-baseline gap-2 text-sm font-medium">
           Arquivos
           <span className="tabular text-xs font-normal text-muted-foreground">
