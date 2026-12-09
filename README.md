@@ -12,7 +12,7 @@ Converte PDF (inclusive escaneado), imagens, Word, Google Docs, Excel, JSON, TXT
 
 [**Abrir o app →**](https://mkd-convert.lovable.app)
 
-<img src="docs/screenshots/visualizar-escuro.png" alt="PDF com tabela convertido em Markdown no mkd" width="860">
+<img src="docs/screenshots/resultado.png" alt="PDF com tabela convertido em Markdown no mkd" width="860">
 
 </div>
 
@@ -78,7 +78,7 @@ Converte PDF (inclusive escaneado), imagens, Word, Google Docs, Excel, JSON, TXT
 3. Selecione um arquivo na lista para ver a prévia (abas **Markdown** e **Visualizar**) e ajustar as opções.
 4. Clique em **Copiar**, **Baixar .md** ou **Baixar todos em .zip**.
 
-<img src="docs/screenshots/inicio.png" alt="Tela inicial do mkd" width="640">
+<img src="docs/screenshots/inicio-celular.png" alt="Tela inicial do mkd no celular" width="300">
 
 > [!TIP]
 > Para um documento inteiro do Google Docs, use _Arquivo → Fazer download → Microsoft Word (.docx)_. Para um trecho, basta copiar e colar no mkd.
@@ -262,23 +262,23 @@ Cobrem o registro de formatos, cada conversor (DOCX, ODT e XLSX são gerados em 
 
 ## Identidade visual
 
-<img src="docs/identidade-mkd.png" alt="Identidade visual do mkd: conceitos, paleta e logotipo" width="760">
+<img src="docs/identidade-mkd.png" alt="Identidade visual do mkd: logotipo, ícone e paleta" width="760">
 
-O ícone é uma cerquilha (`#`, título em Markdown) cuja haste direita vira uma seta para baixo: a conversão.
+A última perna do "m" desce e vira uma seta (**m↓**): o nome e a ideia de conversão num único traço, numa releitura própria do símbolo do Markdown. As letras do "mkd" são formas geométricas desenhadas sob medida (não dependem de fonte instalada).
 
-| Cor              | HEX       | Uso                                 |
-| ---------------- | --------- | ----------------------------------- |
-| Tinta            | `#0B1220` | Texto, ícone e fundo do tema escuro |
-| Grafite          | `#1E293B` | Superfícies e bordas no tema escuro |
-| Ardósia          | `#64748B` | Texto secundário                    |
-| Névoa            | `#E2E8F0` | Bordas no tema claro                |
-| Papel            | `#F8FAFC` | Fundos claros                       |
-| Esmeralda        | `#10B981` | Seta do ícone                       |
-| Esmeralda escura | `#047857` | Destaques e ações no tema claro     |
-| Esmeralda clara  | `#34D399` | Destaques e ações no tema escuro    |
+| Cor   | HEX       | Papel na interface                                          |
+| ----- | --------- | ----------------------------------------------------------- |
+| Tinta | `#171614` | Texto; fundo do tema escuro                                 |
+| Couro | `#3A2618` | Texto de destaque                                           |
+| Vinho | `#754043` | Ações e marca (no tema escuro, `#C9878B` para texto)        |
+| Areia | `#9A8873` | Bordas e detalhes (não usar em texto pequeno no tema claro) |
+| Musgo | `#37423D` | Concluído e privacidade (no tema escuro, `#9BA09E`)         |
 
-- Arquivos: `public/brand/logo.svg`, `public/brand/logo-dark.svg`, `public/brand/icon.svg` e `public/favicon.svg`.
-- Componente React: `src/components/brand/Logo.tsx`. Tokens de cor em `src/styles.css` (`--brand`, `--brand-soft`).
+Fundos derivados da paleta: papel `#F1EEEB` e cartão `#F9F8F7` (tema claro). Todas as combinações de texto passam no contraste WCAG AA.
+
+- Arquivos em `public/brand/`: `logo.svg` (claro), `logo-dark.svg`, `icon.svg` (bloco vinho), `symbol.svg`, `wordmark.svg` e ícones PNG (`apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `favicon-32.png`).
+- Componente React: `src/components/brand/Logo.tsx` (`Logo`, `LogoIcon`, `LogoSymbol`, `LogoWordmark`). Tokens de cor em `src/styles.css`.
+- Use o ícone a partir de 16 px. Não mude as cores do ícone, não estique e não ponha o logotipo sobre fundos de pouco contraste.
 
 ## Edição pelo Lovable
 

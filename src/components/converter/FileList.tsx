@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { formatBytes } from "@/lib/format";
+import { Hint } from "./Hint";
 
 interface FileListProps {
   items: ConversionItem[];
@@ -35,7 +36,7 @@ export function FileList({ items, selectedId, onSelect, onRemove }: FileListProp
               <p className="truncate font-medium" title={item.file.name}>
                 {item.file.name}
               </p>
-              <p className="truncate text-xs text-muted-foreground">
+              <p className="tabular truncate text-xs text-muted-foreground">
                 {formatBytes(item.file.size)}
                 {item.status === "converting" && item.progress
                   ? ` · ${item.progress.detail ?? `${item.progress.unit} ${item.progress.done} de ${item.progress.total}`}`
@@ -58,18 +59,20 @@ export function FileList({ items, selectedId, onSelect, onRemove }: FileListProp
                 {item.converter.label}
               </Badge>
             )}
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7 shrink-0 opacity-60 hover:opacity-100"
-              aria-label={`Remover ${item.file.name}`}
-              onClick={(e) => {
-                e.stopPropagation();
-                onRemove(item.id);
-              }}
-            >
-              <X />
-            </Button>
+            <Hint label="Remover da lista">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-10 w-10 shrink-0 text-muted-foreground hover:text-foreground sm:h-8 sm:w-8"
+                aria-label={`Remover ${item.file.name}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onRemove(item.id);
+                }}
+              >
+                <X />
+              </Button>
+            </Hint>
           </div>
         </li>
       ))}
@@ -88,7 +91,7 @@ function StatusIcon({ status }: { status: ConversionItem["status"] }) {
         />
       );
     case "done":
-      return <CheckCircle2 className="h-4 w-4 shrink-0 text-brand" aria-label="Pronto" />;
+      return <CheckCircle2 className="h-4 w-4 shrink-0 text-success" aria-label="Pronto" />;
     case "error":
     case "unsupported":
       return <AlertCircle className="h-4 w-4 shrink-0 text-destructive" aria-label="Erro" />;

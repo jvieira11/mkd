@@ -43,23 +43,43 @@ export function DropZone({ accept, onFiles, compact }: DropZoneProps) {
         handle(e.dataTransfer.files);
       }}
       className={cn(
-        "flex cursor-pointer flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        compact ? "px-4 py-5" : "px-6 py-14",
+        "flex cursor-pointer items-center rounded-lg border-2 border-dashed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        compact
+          ? "flex-row gap-3 px-4 py-3 text-left"
+          : // No toque vira um botão de ação; com mouse, a área tracejada para arrastar.
+            "flex-col justify-center gap-3 px-6 py-12 text-center pointer-coarse:flex-row pointer-coarse:gap-4 pointer-coarse:border-solid pointer-coarse:border-transparent pointer-coarse:bg-primary pointer-coarse:px-5 pointer-coarse:py-5 pointer-coarse:text-left pointer-coarse:text-primary-foreground",
         dragging
           ? "border-brand bg-brand-soft"
-          : "border-border hover:border-brand/60 hover:bg-brand-soft",
+          : "border-border hover:border-brand/60 hover:bg-brand-soft pointer-coarse:hover:bg-primary",
       )}
     >
-      <div className="rounded-full bg-brand-soft p-3 text-brand">
-        <Upload className="h-5 w-5" />
+      <div
+        className={cn(
+          "shrink-0 rounded-full bg-brand-soft text-brand",
+          compact
+            ? "p-2"
+            : "p-3 pointer-coarse:bg-primary-foreground/15 pointer-coarse:text-primary-foreground",
+        )}
+      >
+        <Upload className={compact ? "h-4 w-4" : "h-5 w-5"} />
       </div>
-      <div>
+      <div className="min-w-0">
         <p className="font-medium">
-          {compact ? "Adicionar mais arquivos" : "Arraste arquivos aqui ou clique para escolher"}
+          {compact ? (
+            "Adicionar arquivos"
+          ) : (
+            <>
+              <span className="pointer-coarse:hidden">
+                Arraste arquivos aqui ou clique para escolher
+              </span>
+              <span className="hidden pointer-coarse:inline">Escolher arquivos</span>
+            </>
+          )}
         </p>
         {!compact && (
-          <p className="mt-1 text-sm text-muted-foreground">
-            Vários arquivos de uma vez · PDF, imagens, DOCX, ODT, XLSX, JSON, TXT e HTML
+          <p className="mt-1 text-sm text-muted-foreground pointer-coarse:mt-0.5 pointer-coarse:text-primary-foreground/80">
+            <span className="pointer-coarse:hidden">Vários arquivos de uma vez · </span>
+            PDF, imagens, DOCX, ODT, XLSX, JSON, TXT e HTML
           </p>
         )}
       </div>

@@ -7,7 +7,9 @@ let pasteCount = 0;
  * - arrastar e soltar arquivos fora da área de upload;
  * - colar (Ctrl+V) arquivos, conteúdo formatado (Google Docs, Word, páginas web) ou texto.
  */
-export function useGlobalFileInput(onFiles: (files: File[]) => void) {
+export type FileSource = "drop" | "paste";
+
+export function useGlobalFileInput(onFiles: (files: File[], source: FileSource) => void) {
   const [dragging, setDragging] = useState(false);
   const callback = useRef(onFiles);
   callback.current = onFiles;
@@ -37,7 +39,7 @@ export function useGlobalFileInput(onFiles: (files: File[]) => void) {
       // A área de upload trata o próprio drop; aqui só o que caiu fora dela.
       if ((e.target as HTMLElement | null)?.closest?.("[data-dropzone]")) return;
       const files = Array.from(e.dataTransfer?.files ?? []);
-      if (files.length) callback.current(files);
+      if (files.length) callback.current(files, "drop");
     };
 
     const onPaste = (e: ClipboardEvent) => {
@@ -48,7 +50,7 @@ export function useGlobalFileInput(onFiles: (files: File[]) => void) {
       const file = clipboardToFile(data);
       if (!file) return;
       e.preventDefault();
-      callback.current(Array.isArray(file) ? file : [file]);
+      callback.current(Array.isArray(file) ? file : [file], "paste");
     };
 
     window.addEventListener("dragenter", onDragEnter);

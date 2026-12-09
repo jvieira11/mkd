@@ -97,7 +97,7 @@ export function MarkdownPreview({ fileName, result }: MarkdownPreviewProps) {
         {result.markdown.length > RENDER_PREVIEW_LIMIT && (
           <TruncatedNotice limit={RENDER_PREVIEW_LIMIT} />
         )}
-        <article className="prose prose-sm prose-zinc max-h-[70vh] max-w-none overflow-auto rounded-md border p-5 dark:prose-invert prose-table:text-xs prose-img:rounded-md">
+        <article className="prose prose-sm prose-stone prose-a:text-brand prose-headings:font-semibold prose-headings:tracking-tight max-h-[70vh] max-w-none overflow-auto rounded-md border p-5 dark:prose-invert prose-table:text-xs prose-img:rounded-md">
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             urlTransform={(url) => assetUrls.get(url) ?? defaultUrlTransform(url)}

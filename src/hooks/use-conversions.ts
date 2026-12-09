@@ -28,6 +28,9 @@ const PROGRESS_INTERVAL_MS = 100;
 /** Estado da fila de conversões. Tudo roda no navegador; nenhum arquivo é enviado. */
 export function useConversions() {
   const [items, setItems] = useState<ConversionItem[]>([]);
+  /** Cópia sempre atual da lista, para o "Desfazer" de Limpar. */
+  const itemsRef = useRef<ConversionItem[]>([]);
+  itemsRef.current = items;
   /** Opções escolhidas por conversor, reaproveitadas nos próximos arquivos do mesmo tipo. */
   const optionMemory = useRef<Record<string, ConverterOptionValues>>({});
   /** Conversões em andamento, para poder cancelar ao remover o arquivo. */
@@ -127,14 +130,29 @@ export function useConversions() {
     setItems((prev) => prev.filter((it) => it.id !== id));
   }, []);
 
-  const clear = useCallback(() => {
+  /** Limpa a lista e devolve o que havia nela, para poder desfazer. */
+  const clear = useCallback((): ConversionItem[] => {
+    const snapshot = itemsRef.current;
     controllers.current.forEach((c) => c.abort());
     controllers.current.clear();
-    setItems((prev) => {
-      prev.forEach((it) => removed.current.add(it.id));
-      return [];
-    });
+    snapshot.forEach((it) => removed.current.add(it.id));
+    setItems([]);
+    return snapshot;
   }, []);
 
-  return { items, addFiles, updateOptions, remove, clear, retry: run };
+  /** Desfaz uma limpeza: devolve os arquivos e retoma os que ainda não tinham terminado. */
+  const restore = useCallback(
+    (snapshot: ConversionItem[]) => {
+      snapshot.forEach((it) => removed.current.delete(it.id));
+      setItems((prev) => [...snapshot, ...prev]);
+      void (async () => {
+        for (const it of snapshot) {
+          if (it.status === "pending" || it.status === "converting") await run(it);
+        }
+      })();
+    },
+    [run],
+  );
+
+  return { items, addFiles, updateOptions, remove, clear, restore, retry: run };
 }
