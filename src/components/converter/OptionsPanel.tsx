@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { Check } from "lucide-react";
 import type { Converter, ConverterOption, ConverterOptionValues } from "@/converters/types";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Input, Select } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
 
 interface OptionsPanelProps {
@@ -47,7 +47,7 @@ export function OptionsPanel({ converter, values, disabled, onChange }: OptionsP
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {options.map((opt) => {
         if (!isVisible(opt, draft)) return null;
         const id = `opt-${converter.id}-${opt.key}`;
@@ -94,9 +94,8 @@ export function OptionsPanel({ converter, values, disabled, onChange }: OptionsP
                   apply();
                 }}
               >
-                <input
+                <Input
                   id={id}
-                  type="text"
                   inputMode="numeric"
                   autoComplete="off"
                   disabled={disabled}
@@ -106,10 +105,6 @@ export function OptionsPanel({ converter, values, disabled, onChange }: OptionsP
                   aria-describedby={`${id}-desc ${id}-error`}
                   onChange={(e) => setDraft({ ...draft, [opt.key]: e.target.value })}
                   onBlur={() => value.trim() && apply()}
-                  className={cn(
-                    "flex h-9 w-full min-w-0 rounded-md border border-input bg-background px-3 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
-                    showError && "border-destructive focus-visible:ring-destructive",
-                  )}
                 />
                 <Button
                   type="submit"
@@ -118,7 +113,7 @@ export function OptionsPanel({ converter, values, disabled, onChange }: OptionsP
                   disabled={disabled}
                   className="h-9 shrink-0"
                 >
-                  <Check /> Aplicar
+                  Aplicar
                 </Button>
               </form>
               <p
@@ -136,19 +131,18 @@ export function OptionsPanel({ converter, values, disabled, onChange }: OptionsP
           <div key={opt.key} className="space-y-1.5">
             <Label htmlFor={id}>{opt.label}</Label>
             {description}
-            <select
+            <Select
               id={id}
               disabled={disabled}
               value={String(draft[opt.key] ?? opt.default)}
               onChange={(e) => commit({ ...draft, [opt.key]: e.target.value })}
-              className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
             >
               {opt.choices.map((c) => (
                 <option key={c.value} value={c.value}>
                   {c.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         );
       })}

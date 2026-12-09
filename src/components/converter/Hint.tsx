@@ -9,7 +9,7 @@ export function Hint({ label, children }: { label: string; children: ReactElemen
   return (
     <Tooltip>
       <TooltipTrigger asChild>{children}</TooltipTrigger>
-      <TooltipContent className="bg-foreground text-background">{label}</TooltipContent>
+      <TooltipContent>{label}</TooltipContent>
     </Tooltip>
   );
 }
