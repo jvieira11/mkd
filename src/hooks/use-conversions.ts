@@ -85,7 +85,7 @@ export function useConversions() {
         });
       } catch (error) {
         if (controller.signal.aborted) return; // removido ou reconvertido: nada a mostrar
-        console.error(error);
+        console.warn("Falha ao converter", item.file.name, error);
         patch(item.id, {
           status: "error",
           result: undefined,

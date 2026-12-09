@@ -112,7 +112,12 @@ export function Workspace(props: WorkspaceProps) {
         />
       </aside>
 
-      <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-card">
+      <section
+        id="conteudo"
+        tabIndex={-1}
+        aria-label="Resultado da conversão"
+        className="flex min-h-0 min-w-0 flex-1 flex-col bg-card outline-none"
+      >
         <ResultPane
           item={current}
           fileCount={items.length}

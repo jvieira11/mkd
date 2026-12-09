@@ -31,6 +31,7 @@ Converte PDF (inclusive escaneado), imagens, Word, Google Docs, Excel, JSON, TXT
 - [OCR](#ocr)
 - [Testes](#testes)
 - [Stack](#stack)
+- [Sistema de design](#sistema-de-design)
 - [Identidade visual](#identidade-visual)
 - [Edição pelo Lovable](#edição-pelo-lovable)
 
@@ -75,7 +76,7 @@ Converte PDF (inclusive escaneado), imagens, Word, Google Docs, Excel, JSON, TXT
 
 1. Abra **[mkd-convert.lovable.app](https://mkd-convert.lovable.app)**.
 2. Arraste os arquivos para a página, clique na área de upload ou cole um conteúdo com **Ctrl+V**.
-3. Selecione um arquivo na lista para ver a prévia (abas **Markdown** e **Visualizar**) e ajustar as opções.
+3. Escolha um arquivo na lista para ver o resultado no editor (abas **Markdown** e **Visualizar**) e ajustar as opções. Marque vários para baixá-los juntos em um `.zip`.
 4. Clique em **Copiar**, **Baixar .md** ou **Baixar todos em .zip**.
 
 <img src="docs/screenshots/inicio-celular.png" alt="Tela inicial do mkd no celular" width="300">
@@ -96,8 +97,8 @@ Converte PDF (inclusive escaneado), imagens, Word, Google Docs, Excel, JSON, TXT
 **Pré-requisitos:** [Bun](https://bun.sh) (o projeto usa `bun.lock`) ou Node.js 20.19+ / 22.12+.
 
 ```bash
-git clone https://github.com/jvieira11/blank-canvas.git
-cd blank-canvas
+git clone https://github.com/jvieira11/mkd.git
+cd mkd
 bun install
 bun run dev        # http://localhost:8080
 ```
@@ -153,7 +154,10 @@ src/
 │   ├── use-global-file-input.ts ← arrastar na página e colar (Ctrl+V)
 │   └── use-theme.ts
 ├── components/
-│   ├── converter/           ← DropZone, FileList, OptionsPanel, MarkdownPreview
+│   ├── app/                 ← AppHeader (marca, estado de privacidade, tema)
+│   ├── home/                ← Landing (página inicial: envio, formatos, diferenciais)
+│   ├── workspace/           ← Workspace, FilePanel, ResultPane, MarkdownEditor, MarkdownView
+│   ├── converter/           ← DropZone, OptionsPanel, Hint
 │   ├── brand/Logo.tsx
 │   └── ui/                  ← shadcn/ui
 ├── routes/index.tsx         ← página principal
@@ -259,6 +263,16 @@ Cobrem o registro de formatos, cada conversor (DOCX, ODT e XLSX são gerados em 
 | Prévia      | react-markdown + remark-gfm                                                                                     |
 | Testes      | Vitest + jsdom                                                                                                  |
 | Hospedagem  | [Lovable](https://lovable.dev) (Cloudflare Workers)                                                             |
+
+## Sistema de design
+
+Tokens em `src/styles.css`; nenhum valor de cor, fonte ou espaço fica solto nos componentes.
+
+- **Cor:** base neutra quente em três camadas (`background` para a tela, `card` para painéis, `inset` para o editor) e o vinho como única cor de destaque (`brand`, com `-hover`, `-active`, `-soft`, `-border` e `-text`). Musgo e vermelho só aparecem como estado. Contraste verificado: texto ≥ 4,5:1 em todas as camadas dos dois temas e bordas de campo ≥ 3:1.
+- **Tipografia:** Source Serif 4 (OFL, arquivo próprio em `public/fonts`, sem rede) nos títulos e na leitura da prévia; sans do sistema na interface; mono do sistema no editor. Escala fixa: 12 · 14 · 16 · 18 · 22 · 28 · 40 · 52 px.
+- **Espaço e forma:** múltiplos de 4 px; raios de 4, 6, 8 e 12 px; sombras só em elementos flutuantes (notificações, dicas e gavetas).
+- **Interação:** um anel de foco único (2 px) em todo controle; botão primário vinho (no máximo um por tela); alvos de toque de 44 px abaixo de 1024 px; animações de 120 a 180 ms que respeitam `prefers-reduced-motion`.
+- **Layout:** três colunas que rolam sozinhas em telas largas (arquivos | resultado | opções). Abaixo de 1280 px as opções viram gaveta; abaixo de 1024 px a lista de arquivos também, com as ações fixas na base.
 
 ## Identidade visual
 

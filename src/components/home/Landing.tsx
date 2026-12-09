@@ -29,7 +29,7 @@ export function Landing({ accept, formats, dragging, error, onFiles }: LandingPr
   const zone = useRef<DropZoneHandle>(null);
 
   return (
-    <main className="flex flex-1 flex-col justify-center">
+    <main id="conteudo" tabIndex={-1} className="flex flex-1 flex-col justify-center outline-none">
       <div className="mx-auto flex w-full max-w-[1200px] flex-col 2xl:max-w-[1360px] gap-8 px-4 py-8 sm:gap-10 sm:px-6 sm:py-14 lg:gap-12 lg:py-16">
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
           <h1 className="text-balance font-serif text-2xl font-medium tracking-[-0.015em] sm:text-3xl lg:text-4xl">

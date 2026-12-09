@@ -120,7 +120,12 @@ function Index() {
 
   // Abaixo de 1024 px há uma barra de ações na base: as notificações ficam acima dela.
   const compact = useMediaQuery("(max-width: 1023px)");
-  const toastOffset = items.length > 0 && compact ? { bottom: 84, left: 16, right: 16 } : 16;
+  const toastOffset =
+    items.length === 0
+      ? 16
+      : compact
+        ? { bottom: 84, left: 16, right: 16 }
+        : { bottom: 48, right: 16 }; // acima da barra de status
   const finished = items.filter((i) => i.status !== "pending" && i.status !== "converting").length;
 
   return (

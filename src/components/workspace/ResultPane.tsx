@@ -106,7 +106,7 @@ export function ResultPane({
 
       {result && result.warnings.length > 0 && (
         <details className="group shrink-0 border-b bg-inset px-4 py-2 text-sm">
-          <summary className="cursor-pointer select-none font-medium marker:content-none">
+          <summary className="flex min-h-6 cursor-pointer select-none items-center gap-1 font-medium marker:content-none max-lg:min-h-11">
             <span className="text-brand-text">
               {result.warnings.length === 1 ? "1 aviso" : `${result.warnings.length} avisos`}
             </span>{" "}

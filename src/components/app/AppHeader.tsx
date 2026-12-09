@@ -15,12 +15,18 @@ export function AppHeader({ theme, onToggleTheme, wide }: AppHeaderProps) {
   const next = theme === "dark" ? "claro" : "escuro";
   return (
     <header className="sticky top-0 z-30 border-b bg-background">
+      <a
+        href="#conteudo"
+        className="sr-only rounded-md bg-card px-3 py-2 text-sm font-medium text-foreground focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:border focus:border-border-strong"
+      >
+        Pular para o conteúdo
+      </a>
       <div
         className={`mx-auto flex h-14 items-center justify-between px-4 sm:px-6 ${wide ? "max-w-[1680px]" : "max-w-[1200px] 2xl:max-w-[1360px]"}`}
       >
         <a
           href="/"
-          className="flex items-center gap-3 rounded-md"
+          className="flex h-11 items-center gap-3 rounded-md"
           aria-label="mkd, arquivos para Markdown. Voltar ao início"
         >
           <Logo />
