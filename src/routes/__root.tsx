@@ -84,7 +84,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "mkd — Arquivos para Markdown" },
       { name: "description", content: "Conversor de arquivos para Markdown no navegador." },
       { name: "author", content: "mkd" },
-      { name: "theme-color", content: "#F1EEEB", media: "(prefers-color-scheme: light)" },
+      { name: "theme-color", content: "#F6F4F1", media: "(prefers-color-scheme: light)" },
       { name: "theme-color", content: "#171614", media: "(prefers-color-scheme: dark)" },
       { property: "og:title", content: "mkd — Arquivos para Markdown" },
       { property: "og:description", content: "Conversor de arquivos para Markdown no navegador." },
@@ -95,6 +95,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         rel: "stylesheet",
         href: appCss,
+      },
+      {
+        rel: "preload",
+        href: "/fonts/source-serif-4-latin-wght-normal.woff2",
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
       },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "icon", href: "/brand/favicon-32.png", type: "image/png", sizes: "32x32" },
