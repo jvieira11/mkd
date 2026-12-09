@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import type { Converter, ConverterOption, ConverterOptionValues } from "@/converters/types";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -31,6 +31,7 @@ const sameValues = (a: ConverterOptionValues, b: ConverterOptionValues) =>
  */
 export function OptionsPanel({ converter, values, disabled, onChange }: OptionsPanelProps) {
   const options = converter.options ?? [];
+  const uid = useId();
   const [draft, setDraft] = useState(values);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
 
@@ -50,7 +51,7 @@ export function OptionsPanel({ converter, values, disabled, onChange }: OptionsP
     <div className="space-y-5">
       {options.map((opt) => {
         if (!isVisible(opt, draft)) return null;
-        const id = `opt-${converter.id}-${opt.key}`;
+        const id = `${uid}-${opt.key}`;
         const description = opt.description && (
           <p id={`${id}-desc`} className="text-xs text-muted-foreground">
             {opt.description}

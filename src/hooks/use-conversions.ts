@@ -20,6 +20,8 @@ export interface ConversionItem {
   error?: string | undefined;
   durationMs?: number | undefined;
   progress?: ConversionProgress | undefined;
+  /** Quantas vezes a conversão foi iniciada (muda a cada nova tentativa ou mudança de opção). */
+  rev: number;
 }
 
 let nextId = 0;
@@ -49,12 +51,20 @@ export function useConversions() {
       const controller = new AbortController();
       controllers.current.set(item.id, controller);
 
-      patch(item.id, {
-        status: "converting",
-        error: undefined,
-        options: item.options,
-        progress: undefined,
-      });
+      setItems((prev) =>
+        prev.map((it) =>
+          it.id === item.id
+            ? {
+                ...it,
+                status: "converting",
+                error: undefined,
+                options: item.options,
+                progress: undefined,
+                rev: it.rev + 1,
+              }
+            : it,
+        ),
+      );
       const start = performance.now();
       let lastProgress = 0;
       try {
@@ -101,6 +111,7 @@ export function useConversions() {
           file,
           converter,
           options,
+          rev: 0,
           status: converter ? "pending" : "unsupported",
           error: converter ? undefined : "Formato não suportado.",
         };
