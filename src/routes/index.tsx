@@ -19,7 +19,8 @@ import { FileList } from "@/components/converter/FileList";
 import { OptionsPanel } from "@/components/converter/OptionsPanel";
 import { MarkdownPreview } from "@/components/converter/MarkdownPreview";
 import { Toaster } from "@/components/ui/sonner";
-import { Logo } from "@/components/brand/Logo";
+import { AppHeader } from "@/components/app/AppHeader";
+import { Landing } from "@/components/home/Landing";
 import { useGlobalFileInput, type FileSource } from "@/hooks/use-global-file-input";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Hint } from "@/components/converter/Hint";
@@ -63,18 +64,29 @@ function Index() {
     if (!selected && items[0]) setSelectedId(items[0].id);
   }, [items, selected]);
 
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
   const onFiles = (files: File[], source: FileSource | "picker" = "picker") => {
     const supported = files.filter((f) => registry.find(f.name, f.type));
     const rejected = files.filter((f) => !registry.find(f.name, f.type));
     if (rejected.length) {
-      toast.error(
+      const what =
         rejected.length === 1
-          ? `“${rejected[0]!.name}” não pode ser convertido`
-          : `${rejected.length} arquivos não podem ser convertidos`,
-        { description: "Aceitos: PDF, imagens, Word, OpenDocument, Excel, JSON, texto e HTML." },
-      );
+          ? `“${rejected[0]!.name}” não é um formato aceito`
+          : `${rejected.length} arquivos não são formatos aceitos`;
+      if (!supported.length && items.length === 0) {
+        // Na página inicial o erro fica à vista, ao lado da ação de tentar de novo.
+        setUploadError(
+          `${what}. Use PDF, imagens, Word, OpenDocument, Excel, JSON, texto ou HTML.`,
+        );
+      } else {
+        toast.error(what, {
+          description: "Aceitos: PDF, imagens, Word, OpenDocument, Excel, JSON, texto e HTML.",
+        });
+      }
     }
     if (!supported.length) return;
+    setUploadError(null);
     const added = addFiles(supported);
     if (added[0]) setSelectedId(added[0].id);
     if (source === "paste") {
@@ -100,49 +112,20 @@ function Index() {
   const { dragging } = useGlobalFileInput(onFiles);
   const finished = items.filter((i) => i.status !== "pending" && i.status !== "converting").length;
 
-  const extensions = registry
+  const formats = registry
     .list()
-    .map((c) => ({ id: c.id, label: c.label, ext: c.extensions.join(" ") }));
+    .map((c) => ({ id: c.id, label: c.label, extensions: [...c.extensions] }));
 
   return (
     <TooltipProvider delayDuration={300}>
       <div className="flex min-h-screen flex-col">
-        <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur">
-          <div className="mx-auto flex h-14 max-w-[1400px] items-center justify-between px-4">
-            <a
-              href="/"
-              className="flex items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              aria-label="mkd, início"
-            >
-              <Logo />
-              <span className="hidden border-l pl-3 text-sm text-muted-foreground sm:inline">
-                arquivos para Markdown
-              </span>
-            </a>
-            <div className="flex items-center gap-2">
-              <span className="hidden items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium text-success md:inline-flex">
-                <ShieldCheck className="h-3.5 w-3.5" /> 100% no navegador
-              </span>
-              <Hint label={theme === "dark" ? "Tema claro" : "Tema escuro"}>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-10 w-10"
-                  onClick={onToggleTheme}
-                  aria-label={theme === "dark" ? "Usar tema claro" : "Usar tema escuro"}
-                >
-                  {theme === "dark" ? <Sun /> : <Moon />}
-                </Button>
-              </Hint>
-            </div>
-          </div>
-        </header>
+        <AppHeader theme={theme} onToggleTheme={onToggleTheme} wide={items.length > 0} />
 
         <p className="sr-only" aria-live="polite">
           {items.length ? `${finished} de ${items.length} arquivos processados.` : ""}
         </p>
 
-        {dragging && (
+        {dragging && items.length > 0 && (
           <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-6 backdrop-blur-sm">
             <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-brand bg-brand-soft px-12 py-10 text-center">
               <Upload className="h-8 w-8 text-brand" />
@@ -154,47 +137,16 @@ function Index() {
           </div>
         )}
 
-        <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-8">
-          {items.length === 0 ? (
-            <section className="mx-auto max-w-2xl space-y-7 pt-2 sm:space-y-8 sm:pt-12">
-              <div className="space-y-3 sm:space-y-4 sm:text-center">
-                <h1 className="text-balance text-[2rem] font-semibold leading-[1.1] tracking-[-0.02em] sm:text-5xl">
-                  Qualquer arquivo em <span className="text-brand">Markdown limpo</span>
-                </h1>
-                <p className="text-pretty text-muted-foreground sm:text-balance sm:text-lg">
-                  PDF (inclusive escaneado), imagens, Word, Google Docs, planilhas, JSON e texto,
-                  convertidos direto no navegador. Nada é enviado para servidores.
-                </p>
-              </div>
-              <DropZone accept={registry.acceptAttribute()} onFiles={onFiles} />
-              <p className="hidden items-center justify-center gap-2 text-sm text-muted-foreground pointer-fine:flex">
-                <ClipboardPaste className="h-4 w-4 shrink-0" />
-                <span>
-                  Ou cole com <Kbd>Ctrl</Kbd> + <Kbd>V</Kbd> um trecho copiado do Google Docs, Word
-                  ou de uma página web.
-                </span>
-              </p>
-              <div className="flex flex-wrap gap-2 sm:justify-center">
-                {extensions.map((e) => (
-                  <Badge key={e.id} variant="outline" className="font-normal" title={e.ext}>
-                    {e.label}
-                  </Badge>
-                ))}
-              </div>
-              <dl className="grid gap-x-8 gap-y-3 border-t pt-6 text-sm sm:grid-cols-3">
-                {FACTS.map(({ term, text }) => (
-                  <div key={term}>
-                    <dt className="font-medium">{term}</dt>
-                    <dd className="mt-0.5 text-muted-foreground">{text}</dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="text-xs text-muted-foreground sm:text-center">
-                Documento inteiro do Google Docs: <em>Arquivo → Fazer download → .docx</em> ou{" "}
-                <em>.odt</em>.
-              </p>
-            </section>
-          ) : (
+        {items.length === 0 ? (
+          <Landing
+            accept={registry.acceptAttribute()}
+            formats={formats}
+            dragging={dragging}
+            error={uploadError}
+            onFiles={onFiles}
+          />
+        ) : (
+          <main className="mx-auto w-full max-w-[1680px] flex-1 px-4 py-6 sm:px-6">
             <div className="grid items-start gap-4 sm:gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
               <div className="lg:col-start-1 lg:row-start-1">
                 <Card>
@@ -216,7 +168,11 @@ function Index() {
                       onSelect={setSelectedId}
                       onRemove={remove}
                     />
-                    <DropZone compact accept={registry.acceptAttribute()} onFiles={onFiles} />
+                    <DropZone
+                      variant="compact"
+                      accept={registry.acceptAttribute()}
+                      onFiles={onFiles}
+                    />
                     {done.length > 1 && (
                       <Button
                         className="w-full"
@@ -292,18 +248,9 @@ function Index() {
                 </Card>
               )}
             </div>
-          )}
-        </main>
+          </main>
+        )}
 
-        <footer className="border-t">
-          <div className="mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-muted-foreground sm:flex-row">
-            <span className="flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-success" /> Conversão local: seus arquivos
-              nunca saem do navegador.
-            </span>
-            <span>mkd · arquivos para Markdown</span>
-          </div>
-        </footer>
         <Toaster
           theme={theme}
           position="bottom-center"

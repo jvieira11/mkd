@@ -31,4 +31,4 @@ const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<HT
 );
 Select.displayName = "Select";
 
-export { Input, Select, fieldClass };
+export { Input, Select };
